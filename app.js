@@ -40,12 +40,22 @@
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced) lb.classList.add('rm');
   function itemAt(i){return (i>=0&&i<set.length)?set[i]:null}
-  function restX(){return -100/3}
-  function setTrack(xPct, xPx, anim){
+  /* Use pixel offsets, not %: WebKit resolves translateX(%) against a box
+     about twice the track width, so -33.333% shows the NEXT slide. */
+  function stageW(){return (lbStage&&lbStage.clientWidth)||(lb&&lb.clientWidth)||window.innerWidth}
+  function restX(){return -stageW()}
+  function layoutTrack(){
+    var w=stageW(); if(!w) return;
+    lbTrack.style.width=(w*3)+'px';
+    lbSlides.forEach(function(s){
+      s.style.width=w+'px';
+      s.style.flex='0 0 '+w+'px';
+      s.style.maxWidth=w+'px';
+    });
+  }
+  function setTrack(xPx, extraPx, anim){
     lbTrack.classList.toggle('no-anim', !anim || reduced);
-    var t='translateX('+xPct+'%)';
-    if(xPx) t+=' translateX('+xPx+'px)';
-    lbTrack.style.transform=t;
+    lbTrack.style.transform='translate3d('+(xPx+(extraPx||0))+'px,0,0)';
   }
   function draw(){
     var cur=set[idx], prev=itemAt(idx-1), next=itemAt(idx+1);
@@ -60,11 +70,20 @@
     fill(lbSlides[2], next, true);
     lbC.textContent=(cur&&cur.dataset.cap?cur.dataset.cap+'　':'')+(idx+1)+' / '+set.length;
     lb.dataset.idx=String(idx);
+    layoutTrack();
     setTrack(restX(), 0, false);
     lbStage.style.transform='';
     lbStage.style.opacity='';
   }
-  function open(group,i){set=$$('[data-lb="'+group+'"]');idx=i;draw();lb.classList.add('is-on');D.body.style.overflow='hidden'}
+  function open(el){
+    var group=el.dataset.lb;
+    set=$$('[data-lb="'+group+'"]');
+    idx=set.indexOf(el);
+    if(idx<0) idx=0;
+    lb.classList.add('is-on');
+    D.body.style.overflow='hidden';
+    draw();
+  }
   function close(){lb.classList.remove('is-on');D.body.style.overflow='';lbSlides.forEach(function(im){im.removeAttribute('src');im.alt=''});setTrack(restX(),0,false)}
   function step(d){
     var n=idx+d;
@@ -78,7 +97,7 @@
     if(n<0||n>=set.length){setTrack(restX(),0,true);return}
     if(reduced){idx=n;draw();return}
     var my=++moveGen;
-    setTrack(restX()+(-d*100/3), 0, true);
+    setTrack(restX()+(-d*stageW()), 0, true);
     var finished=false;
     var done=function(){
       if(finished||my!==moveGen) return;
@@ -89,9 +108,28 @@
     lbTrack.addEventListener('transitionend', done);
     setTimeout(done, 420);
   }
+  function activate(el, ev){
+    if(!el||lb.classList.contains('is-on')) return;
+    if(ev&&ev.preventDefault) ev.preventDefault();
+    open(el);
+  }
   D.addEventListener('click',function(ev){
     var t=ev.target.closest('[data-lb]'); if(!t) return;
-    var g=t.dataset.lb; open(g,$$('[data-lb="'+g+'"]').indexOf(t));
+    activate(t, ev);
+  });
+  /* iOS / WebKit: a tap on a bare <img> often has no click, only pointer/touch */
+  var ptrDown=null;
+  D.addEventListener('pointerdown',function(ev){
+    var t=ev.target.closest('[data-lb]');
+    ptrDown=t?{el:t,x:ev.clientX,y:ev.clientY}:null;
+  });
+  D.addEventListener('pointerup',function(ev){
+    if(!ptrDown||ev.pointerType==='mouse') return;
+    var t=ev.target.closest('[data-lb]');
+    var dx=Math.abs(ev.clientX-ptrDown.x), dy=Math.abs(ev.clientY-ptrDown.y);
+    var el=ptrDown.el; ptrDown=null;
+    if(!t||t!==el||dx>12||dy>12) return;
+    activate(el, ev);
   });
   $('.x',lb).addEventListener('click',close);
   $('.p',lb).addEventListener('click',function(){step(-1)});
@@ -175,6 +213,11 @@
   }, {passive:false});
   lb.addEventListener('touchend',function(){endPtr({pointerId:'t'})});
   lb.addEventListener('touchcancel',function(){endPtr({pointerId:'t'})});
+  window.addEventListener('resize',function(){
+    if(!lb.classList.contains('is-on')) return;
+    layoutTrack();
+    setTrack(restX(), 0, false);
+  });
 
     $$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
     var done=function(){var o=b.textContent;b.textContent=(D.documentElement.lang==='en'?'Copied':'已复制');setTimeout(function(){b.textContent=o},1600)};

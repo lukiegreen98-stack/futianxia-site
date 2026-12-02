@@ -954,3 +954,69 @@ html[lang=en] .essay .by{letter-spacing:.06em}
 @media(max-width:600px){
   #about-2027 .press-grid button{flex:1 1 100% !important;aspect-ratio:3/2}
 }
+
+
+/* ===== Lightbox track (desktop look unchanged; swipe + fuller width on small screens) ===== */
+.lb-stage{display:flex;align-items:center;justify-content:center;width:92vw;height:84vh;max-width:92vw;max-height:84vh;overflow:hidden;touch-action:none}
+.lb-track{display:flex;width:300%;flex:0 0 300%;min-width:300%;height:100%;align-items:center;transform:translateX(-33.333%);will-change:transform}
+.lb-track.no-anim{transition:none}
+.lb-track:not(.no-anim){transition:transform .36s var(--ez,cubic-bezier(.22,1,.36,1))}
+.lb-slide{width:33.333%;max-width:none;height:auto;max-height:84vh;object-fit:contain;flex:0 0 33.333%;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.lb.rm .lb-track,.lb.rm .lb-stage{transition:none !important}
+.lb-stage{position:relative;z-index:0}
+.lb button,.lb .c{z-index:2}
+@media(max-width:900px){
+  .lb-stage{width:100%;max-width:100%;height:calc(100dvh - 120px);max-height:none}
+  .lb .lb-slide{max-width:none;max-height:100%;height:100%;width:33.333%;flex-basis:33.333%;object-fit:contain}
+}
+
+/* ===== Sponsorship cards on small screens (desktop table unchanged) ===== */
+.spon-cards{display:none}
+@media(max-width:900px){
+  .tbl-wrap{overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent;margin:8px 0}
+  .tbl-wrap > .spon{display:none}
+  .spon-cards{display:flex;flex-direction:column;gap:16px}
+  .spon-card{
+    background:#FFF6E6;
+    border:2px solid #E7B24A;
+    border-radius:14px;
+    box-shadow:0 0 0 7px #8A090D,0 0 0 8px rgba(255,213,102,.7),0 26px 50px rgba(40,0,0,.45);
+    overflow:hidden;
+    color:#2B1210;
+    font-size:17px;
+  }
+  .spon-card header{
+    background:#B80C12;
+    color:#FFF5DF;
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:22px;
+    text-align:center;
+    padding:16px 16px 14px;
+    border-bottom:3px solid #E7B24A;
+  }
+  .spon-card header h3{font:inherit;margin:0}
+  .spon-card header b{display:block;font-size:26px;color:#FFD566;margin-top:2px}
+  .spon-card dl{margin:0}
+  .spon-card dl > div{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    gap:12px;
+    align-items:center;
+    padding:14px 16px;
+    border-bottom:1px solid rgba(160,20,24,.18);
+  }
+  .spon-card dl > div:last-child{border-bottom:0}
+  .spon-card dt{
+    font-weight:500;
+    background:#FBE9CC;
+    margin:-14px 0 -14px -16px;
+    padding:14px 14px 14px 16px;
+    line-height:1.5;
+  }
+  .spon-card dt small{display:block;font-size:14px;color:rgba(43,18,16,.65)}
+  .spon-card dd{margin:0;text-align:center;padding-right:4px}
+  .spon-card .ok{color:#B80C12;font-weight:900;font-size:24px}
+  .spon-card dd .ok{margin-right:4px}
+  .spon-card .no{color:rgba(43,18,16,.3)}
+}

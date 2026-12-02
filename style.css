@@ -841,3 +841,57 @@ html[lang=en] .essay .by{letter-spacing:.06em}
   html[lang=en] .hero .cta .btn{flex:1 1 0;height:40px;font-size:12px;padding:0 4px;letter-spacing:.02em}
   html[lang=en] .fields dd{font-size:12px}
 }
+
+
+/* ===== SVG hero title (Safari-safe gradient, original desktop look) ===== */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.hero h1{
+  background:none;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+  color:inherit;
+  -webkit-text-fill-color:currentColor;
+  filter:none;
+  text-shadow:none;
+}
+/* Lock em widths so WebKit does not treat the viewBox as a px min-width.
+   Specificity beats `.hero h1 span{display:block}` so the three words stay a row on desktop. */
+.hero h1 .hero-art{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:0 .22em;width:max-content;max-width:100%;margin:0 auto}
+.hero h1 .hero-word{
+  display:block;
+  height:1em;
+  width:2.02em;
+  flex:0 0 auto;
+  overflow:visible;
+  filter:drop-shadow(0 6px 0 rgba(90,4,8,.55)) drop-shadow(0 14px 34px rgba(40,0,0,.55));
+}
+.hero h1 .hero-word:last-child{width:3.04em}
+@media(max-width:900px){
+  .hero h1 .hero-art{flex-direction:column;flex-wrap:nowrap;align-items:center;width:max-content;gap:0}
+}
+
+/* Restore original year gradient (clip without filter — safe in Safari).
+   Keep the smaller type only on small screens so captions stay readable. */
+.ed .yr{
+  background:var(--gold-g);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:none;
+  font-size:clamp(50px,6vw,92px);
+}
+
+/* Restore 2027 福 watermark on desktop; shrink only on small screens */
+.ed.next::before{
+  font-size:clamp(90px,11vw,170px);
+  top:8%;left:0;right:0;width:auto;
+  opacity:.9;
+  animation:bob 3.4s ease-in-out infinite;
+}
+@media(max-width:900px){
+  .ed.next::before,.ed.soon::before{font-size:44px;opacity:.9;top:10px;right:10px;left:auto;width:auto;animation:none}
+}
+@media(max-width:600px){
+  html[lang=en] .ed .yr{font-size:36px}
+}

@@ -78,5 +78,31 @@
     }
     requestAnimationFrame(frame);
   }
+
+  /* visible play control — iPhone Safari often shows a still poster with no affordance */
+  var playLabel=D.documentElement.lang==='en'?'Play video':'播放视频';
+  $$('video').forEach(function(v){
+    v.setAttribute('playsinline','');
+    v.setAttribute('webkit-playsinline','');
+    v.controls=true;
+    if(v.parentNode && v.parentNode.classList && v.parentNode.classList.contains('vid-wrap')) return;
+    var wrap=D.createElement('div');
+    wrap.className='vid-wrap';
+    v.parentNode.insertBefore(wrap,v);
+    wrap.appendChild(v);
+    var btn=D.createElement('button');
+    btn.type='button';
+    btn.className='vid-play';
+    btn.setAttribute('aria-label',playLabel);
+    wrap.appendChild(btn);
+    function sync(){wrap.classList.toggle('is-playing', !v.paused && !v.ended)}
+    btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var p=v.play(); if(p&&p.then)p.then(sync,sync); else sync()});
+    v.addEventListener('play',sync);
+    v.addEventListener('playing',sync);
+    v.addEventListener('pause',sync);
+    v.addEventListener('ended',sync);
+  });
+
   route();
 })();
+

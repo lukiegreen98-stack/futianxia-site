@@ -1036,8 +1036,7 @@ html[lang=en] .essay .by{letter-spacing:.06em}
   .grid img{width:100%;height:100%;object-fit:cover}
 }
 
-/* photo-band: full wide scene on desktop/iPad; Lukie's crop on the phone.
-   Pan zoom is off so the Opera House and the singer stay in frame. */
+/* photo-band: one full-width photo on every device; pan stays off so nothing is cropped. */
 @media(max-width:700px){
   .photo-band{height:auto}
   .photo-band img{animation:none;object-fit:contain;width:100%;height:auto}
